@@ -1,0 +1,361 @@
+{
+  "entities": {
+    "TestConnection": {
+      "title": "TestConnection",
+      "description": "Connection verification document for Firestore client health checks.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "description": "Health check indicator"
+        }
+      },
+      "required": ["ok"]
+    },
+    "TeacherConfig": {
+      "title": "TeacherConfig",
+      "description": "Legacy shared configuration document.",
+      "type": "object",
+      "properties": {
+        "teacherPinHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "teacherContent": {
+          "type": "object"
+        },
+        "recentGameCodes": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["teacherPinHash", "teacherContent", "recentGameCodes", "updatedAt"]
+    },
+    "TeacherAccount": {
+      "title": "TeacherAccount",
+      "description": "Per-email teacher account storing credentials, owned material/quiz bank, and owned launched game codes.",
+      "type": "object",
+      "properties": {
+        "teacherId": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "passwordHash": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 200
+        },
+        "sessionTokenHashes": {
+          "type": "array"
+        },
+        "teacherContent": {
+          "type": "object"
+        },
+        "recentGameCodes": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "teacherId",
+        "email",
+        "name",
+        "passwordHash",
+        "sessionTokenHashes",
+        "teacherContent",
+        "recentGameCodes",
+        "updatedAt"
+      ]
+    },
+    "ReportPermission": {
+      "title": "ReportPermission",
+      "description": "Teacher-controlled access permission or pending request to view a teacher's student reports.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherId": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "teacherEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "requesterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "requesterEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "revoked"]
+        },
+        "accessCodeHash": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherId",
+        "teacherEmail",
+        "requesterName",
+        "requesterEmail",
+        "note",
+        "status",
+        "accessCodeHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LaunchedGame": {
+      "title": "LaunchedGame",
+      "description": "A quiz game room launched by a specific teacher account with a unique 6-character code.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "teacherId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "materialText": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "keyFacts": {
+          "type": "array"
+        },
+        "example": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "questions": {
+          "type": "array"
+        },
+        "gameSettings": {
+          "type": "object",
+          "description": "Teacher-configured question count, gate interval timing, per-question timer, and total game duration."
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "joinedStudentIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "teacherId",
+        "teacherEmail",
+        "title",
+        "materialText",
+        "summary",
+        "keyFacts",
+        "example",
+        "questions",
+        "active",
+        "joinedStudentIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Cross-device student player profile, progress, and recent run sessions linked to teacher accounts.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "profileConfirmed": {
+          "type": "boolean"
+        },
+        "selectedCharacterId": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "unlockedCharacterIds": {
+          "type": "array"
+        },
+        "totalCoins": {
+          "type": "integer"
+        },
+        "bestScore": {
+          "type": "integer"
+        },
+        "totalScore": {
+          "type": "integer"
+        },
+        "completedRuns": {
+          "type": "integer"
+        },
+        "learnedMaterialIds": {
+          "type": "array"
+        },
+        "totalCorrect": {
+          "type": "integer"
+        },
+        "totalWrong": {
+          "type": "integer"
+        },
+        "totalPlayTimeSeconds": {
+          "type": "integer"
+        },
+        "lastLevel": {
+          "type": "integer"
+        },
+        "sessions": {
+          "type": "array"
+        },
+        "roomCodes": {
+          "type": "array"
+        },
+        "teacherIds": {
+          "type": "array"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kelas",
+        "profileConfirmed",
+        "selectedCharacterId",
+        "unlockedCharacterIds",
+        "totalCoins",
+        "bestScore",
+        "totalScore",
+        "completedRuns",
+        "learnedMaterialIds",
+        "totalCorrect",
+        "totalWrong",
+        "totalPlayTimeSeconds",
+        "lastLevel",
+        "sessions",
+        "roomCodes",
+        "teacherIds",
+        "deleted",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/TestConnection" },
+      "description": "Health check document for verifying Firestore connectivity."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/TeacherConfig" },
+      "description": "Legacy shared teacher config document."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherAccount" },
+      "description": "Isolated per-email teacher accounts, credentials, and teacher-owned content."
+    },
+    "/reportPermissions/{permId}": {
+      "schema": { "$ref": "#/entities/ReportPermission" },
+      "description": "Teacher-approved permissions and requests for viewing student reports."
+    },
+    "/launchedGames/{gameCode}": {
+      "schema": { "$ref": "#/entities/LaunchedGame" },
+      "description": "Teacher-launched Quizizz-style game rooms indexed by unique code."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Student player profiles and quiz run records linked to owning teachers."
+    }
+  }
+}

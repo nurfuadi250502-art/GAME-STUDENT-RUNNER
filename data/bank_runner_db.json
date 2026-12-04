@@ -1,0 +1,241 @@
+{
+  "teachers": {
+    "46d57b1a26c2603422295250199b8fb75635aa146dfdc70d55fd33a0d1c7597f": {
+      "teacherId": "46d57b1a26c2603422295250199b8fb75635aa146dfdc70d55fd33a0d1c7597f",
+      "email": "gurua_1794658946467@test.sch.id",
+      "name": "Guru A",
+      "passwordHash": "086054edb29ba870320968afb6008d4e:d249556f1be6cd66876d1251a1b5696070d2f7cf5555c8d4e3929b1b0795ab3217eab0066c2ffd3b03d241adc483cc09ca443ab8f828cc7bd3b5260db985a1c0",
+      "sessionTokenHashes": [
+        "ac5186b12b5e6f8b2d3f7a7033eb401ce9811de9124b674700097a2ab2c8b1ba",
+        "ace91495ea467426424e247df2b64e8415310dd3a01a46539eec21107149c85d"
+      ],
+      "teacherContent": {
+        "enabled": true,
+        "topicTitle": "Ekonomi Mikro Test",
+        "materialText": "Materi uji Guru A",
+        "summary": "Materi uji Guru A",
+        "keyFacts": [],
+        "example": "",
+        "questions": [
+          {
+            "id": "q1",
+            "topicTitle": "Ekonomi Mikro Test",
+            "question": "Apa fungsi utama bank?",
+            "options": [
+              "Menghimpun dana",
+              "Menjual makanan",
+              "Membuat jalan",
+              "Menanam padi"
+            ],
+            "correctIndex": 0,
+            "explanation": "Bank menghimpun dana masyarakat.",
+            "difficulty": "mudah"
+          }
+        ],
+        "updatedAt": "2026-11-14T12:22:28.046Z"
+      },
+      "recentGameCodes": [
+        "676565"
+      ],
+      "updatedAt": "2026-11-14T12:22:31.655Z"
+    },
+    "374efd4e1f86d1a10c9e1462b6597b218f1101dbac40c108f4688dda4b75bb0f": {
+      "teacherId": "374efd4e1f86d1a10c9e1462b6597b218f1101dbac40c108f4688dda4b75bb0f",
+      "email": "gurub_1794658946467@test.sch.id",
+      "name": "Guru B",
+      "passwordHash": "b519760b87fe7a45f36f618e805e5725:02f2685322533bf6b523811d6085852e9edcce6d11a76bd209a99f31677bcfc44e312b1942c39c432fa3494a6868329ffbc945de0b2e90efaabab341fb7c62ec",
+      "sessionTokenHashes": [
+        "a8c9af8395f23ca5cd114b0124ad6e4ab26924bb0578deb49c15c84b6085957c"
+      ],
+      "teacherContent": {
+        "enabled": false,
+        "topicTitle": "",
+        "materialText": "",
+        "summary": "",
+        "keyFacts": [],
+        "example": "",
+        "questions": [],
+        "updatedAt": "2026-11-14T12:22:27.823Z"
+      },
+      "recentGameCodes": [],
+      "updatedAt": "2026-11-14T12:22:27.851Z"
+    }
+  },
+  "students": [],
+  "launchedGames": [
+    {
+      "code": "676565",
+      "teacherId": "46d57b1a26c2603422295250199b8fb75635aa146dfdc70d55fd33a0d1c7597f",
+      "teacherEmail": "gurua_1794658946467@test.sch.id",
+      "title": "Ekonomi Mikro Test",
+      "materialText": "Materi uji Guru A",
+      "summary": "Materi uji Guru A",
+      "keyFacts": [],
+      "example": "",
+      "questions": [
+        {
+          "correctIndex": 0,
+          "difficulty": "mudah",
+          "id": "q1",
+          "question": "Apa fungsi utama bank?",
+          "options": [
+            "Menghimpun dana",
+            "Menjual makanan",
+            "Membuat jalan",
+            "Menanam padi"
+          ],
+          "topicTitle": "Ekonomi Mikro Test",
+          "explanation": "Bank menghimpun dana masyarakat."
+        }
+      ],
+      "active": false,
+      "createdAt": "2026-11-14T12:22:28.238Z",
+      "joinedStudentIds": [
+        "stu_test_1794658946467"
+      ]
+    },
+    {
+      "code": "200087",
+      "title": "mtk",
+      "materialText": "Operasi hitung sederhana adalah dasar dalam matematika yang terdiri dari penjumlahan, pengurangan, perkalian, dan pembagian. Menguasai keempat operasi ini sangat penting untuk menyelesaikan berbagai persoalan angka dengan cepat dan tepat.",
+      "summary": "Operasi hitung sederhana adalah dasar dalam matematika yang terdiri dari penjumlahan, pengurangan, perkalian, dan pembagian. Menguasai keempat operasi ini sangat penting untuk menyelesaikan berbagai persoalan angka dengan cepat dan tepat.",
+      "keyFacts": [
+        "Penjumlahan dan pengurangan memiliki tingkat kekuatan yang sama, sehingga dikerjakan dari kiri ke kanan.",
+        "Perkalian dan pembagian lebih kuat daripada penjumlahan dan pengurangan, sehingga harus dikerjakan terlebih dahulu.",
+        "Operasi di dalam tanda kurung selalu dikerjakan paling awal sebelum operasi lainnya."
+      ],
+      "example": "Saat berbelanja di kantin sekolah, kamu membeli 2 roti seharga Rp3.000 per buah dan 1 minuman seharga Rp4.000, lalu membayar dengan uang Rp20.000 untuk menghitung kembaliannya.",
+      "questions": [
+        {
+          "correctIndex": 1,
+          "explanation": "25 ditambah 17 sama dengan 42.",
+          "options": [
+            "32",
+            "42",
+            "43",
+            "52"
+          ],
+          "difficulty": "mudah",
+          "question": "Hasil dari 25 + 17 adalah...",
+          "id": "shared_200087_0",
+          "topicTitle": "mtk"
+        },
+        {
+          "correctIndex": 1,
+          "difficulty": "mudah",
+          "topicTitle": "mtk",
+          "explanation": "50 dikurangi 18 sama dengan 32.",
+          "id": "shared_200087_1",
+          "question": "Hasil dari 50 - 18 adalah...",
+          "options": [
+            "22",
+            "32",
+            "38",
+            "42"
+          ]
+        },
+        {
+          "difficulty": "mudah",
+          "question": "Berapakah hasil dari 8 x 7?",
+          "options": [
+            "48",
+            "54",
+            "56",
+            "64"
+          ],
+          "correctIndex": 2,
+          "id": "shared_200087_2",
+          "topicTitle": "mtk",
+          "explanation": "8 dikali 7 hasilnya adalah 56."
+        },
+        {
+          "topicTitle": "mtk",
+          "correctIndex": 2,
+          "options": [
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "question": "Hasil dari 72 : 9 adalah...",
+          "id": "shared_200087_3",
+          "explanation": "72 dibagi 9 sama dengan 8 karena 8 x 9 = 72.",
+          "difficulty": "sedang"
+        },
+        {
+          "correctIndex": 0,
+          "difficulty": "sedang",
+          "explanation": "Kerjakan dari kiri ke kanan: 15 + 20 = 35, lalu 35 - 12 = 23.",
+          "question": "Hasil dari 15 + 20 - 12 adalah...",
+          "id": "shared_200087_4",
+          "options": [
+            "23",
+            "25",
+            "27",
+            "33"
+          ],
+          "topicTitle": "mtk"
+        },
+        {
+          "question": "Berapakah hasil dari 5 + 3 x 4?",
+          "correctIndex": 0,
+          "difficulty": "sedang",
+          "topicTitle": "mtk",
+          "id": "shared_200087_5",
+          "options": [
+            "17",
+            "24",
+            "32",
+            "35"
+          ],
+          "explanation": "Perkalian dikerjakan lebih dulu: 3 x 4 = 12, kemudian 5 + 12 = 17."
+        },
+        {
+          "topicTitle": "mtk",
+          "id": "shared_200087_6",
+          "explanation": "Kerjakan operasi di dalam kurung terlebih dahulu: 12 + 8 = 20, lalu 20 : 4 = 5.",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "14"
+          ],
+          "correctIndex": 2,
+          "question": "Hasil dari (12 + 8) : 4 adalah...",
+          "difficulty": "mudah"
+        },
+        {
+          "explanation": "Total harga 3 buku adalah 3 x Rp4.000 = Rp12.000. Kembaliannya adalah Rp20.000 - Rp12.000 = Rp8.000.",
+          "difficulty": "mudah",
+          "question": "Budi membeli 3 buku seharga Rp4.000 per buku. Jika ia membayar Rp20.000, berapa uang kembaliannya?",
+          "id": "shared_200087_7",
+          "correctIndex": 1,
+          "topicTitle": "mtk",
+          "options": [
+            "Rp6.000",
+            "Rp8.000",
+            "Rp12.000",
+            "Rp16.000"
+          ]
+        }
+      ],
+      "active": false,
+      "createdAt": "2026-11-14T10:32:14.051Z",
+      "joinedStudentIds": []
+    }
+  ],
+  "reportPermissions": [
+    {
+      "id": "perm_46d57b1a26c26034_02ce5bf1c2d8f250",
+      "teacherId": "46d57b1a26c2603422295250199b8fb75635aa146dfdc70d55fd33a0d1c7597f",
+      "teacherEmail": "gurua_1794658946467@test.sch.id",
+      "requesterName": "Kepsek Uji",
+      "requesterEmail": "kepsek_1794658946467@test.sch.id",
+      "note": "Supervisi",
+      "status": "revoked",
+      "accessCodeHash": "",
+      "createdAt": "2026-11-14T12:22:29.867Z",
+      "updatedAt": "2026-11-14T12:22:30.883Z"
+    }
+  ]
+}

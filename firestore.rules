@@ -1,0 +1,340 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'nurfuadi250502@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 3 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTeacherId(id) {
+      return id is string &&
+        id.size() == 64 &&
+        id.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidGameCode(code) {
+      return code is string &&
+        code.size() >= 4 &&
+        code.size() <= 12 &&
+        code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidTeacherConfig(data) {
+      return data.keys().hasAll(['teacherPinHash', 'teacherContent', 'recentGameCodes', 'updatedAt']) &&
+        data.keys().hasOnly(['teacherPinHash', 'teacherContent', 'recentGameCodes', 'updatedAt']) &&
+        data.teacherPinHash is string &&
+        data.teacherPinHash.size() == 64 &&
+        data.teacherPinHash.matches('^[a-f0-9]{64}$') &&
+        data.teacherContent is map &&
+        data.recentGameCodes is list &&
+        data.recentGameCodes.size() <= 50 &&
+        (data.recentGameCodes.size() == 0 || data.recentGameCodes[0] is string) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTeacherAccount(data) {
+      return data.keys().hasAll([
+          'teacherId', 'email', 'name', 'passwordHash',
+          'sessionTokenHashes', 'teacherContent', 'recentGameCodes', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'teacherId', 'email', 'name', 'passwordHash',
+          'sessionTokenHashes', 'teacherContent', 'recentGameCodes', 'updatedAt'
+        ]) &&
+        isValidTeacherId(data.teacherId) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.passwordHash is string && data.passwordHash.size() >= 32 && data.passwordHash.size() <= 200 &&
+        data.sessionTokenHashes is list && data.sessionTokenHashes.size() <= 10 &&
+        (data.sessionTokenHashes.size() == 0 || data.sessionTokenHashes[0] is string) &&
+        data.teacherContent is map &&
+        data.recentGameCodes is list && data.recentGameCodes.size() <= 50 &&
+        (data.recentGameCodes.size() == 0 || data.recentGameCodes[0] is string) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReportPermission(data) {
+      return data.keys().hasAll([
+          'id', 'teacherId', 'teacherEmail', 'requesterName',
+          'requesterEmail', 'note', 'status', 'accessCodeHash',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'teacherId', 'teacherEmail', 'requesterName',
+          'requesterEmail', 'note', 'status', 'accessCodeHash',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidTeacherId(data.teacherId) &&
+        data.teacherEmail is string && data.teacherEmail.size() >= 3 && data.teacherEmail.size() <= 120 &&
+        data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 100 &&
+        data.requesterEmail is string && data.requesterEmail.size() >= 3 && data.requesterEmail.size() <= 120 &&
+        data.note is string && data.note.size() <= 300 &&
+        data.status in ['pending', 'approved', 'revoked'] &&
+        data.accessCodeHash is string && data.accessCodeHash.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGameSettings(gs) {
+      return gs is map &&
+        gs.keys().hasAll([
+          'questionCount', 'gateIntervalMinSeconds', 'gateIntervalMaxSeconds',
+          'questionTimeLimitSeconds', 'gameDurationSeconds'
+        ]) &&
+        gs.keys().hasOnly([
+          'questionCount', 'gateIntervalMinSeconds', 'gateIntervalMaxSeconds',
+          'questionTimeLimitSeconds', 'gameDurationSeconds'
+        ]) &&
+        gs.questionCount is int && gs.questionCount >= 1 && gs.questionCount <= 30 &&
+        gs.gateIntervalMinSeconds is int && gs.gateIntervalMinSeconds >= 5 && gs.gateIntervalMinSeconds <= 180 &&
+        gs.gateIntervalMaxSeconds is int && gs.gateIntervalMaxSeconds >= gs.gateIntervalMinSeconds && gs.gateIntervalMaxSeconds <= 180 &&
+        gs.questionTimeLimitSeconds is int && gs.questionTimeLimitSeconds >= 5 && gs.questionTimeLimitSeconds <= 300 &&
+        gs.gameDurationSeconds is int && gs.gameDurationSeconds >= 0 && gs.gameDurationSeconds <= 3600;
+    }
+
+    function isValidLaunchedGame(data) {
+      return data.keys().hasAll([
+          'code', 'title', 'materialText', 'summary', 'keyFacts',
+          'example', 'questions', 'active', 'joinedStudentIds',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'code', 'teacherId', 'teacherEmail', 'title', 'materialText',
+          'summary', 'keyFacts', 'example', 'questions', 'gameSettings',
+          'active', 'deleted', 'joinedStudentIds', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidGameCode(data.code) &&
+        (!('teacherId' in data) || (data.teacherId is string && data.teacherId.size() <= 64)) &&
+        (!('teacherEmail' in data) || (data.teacherEmail is string && data.teacherEmail.size() <= 120)) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.materialText is string && data.materialText.size() <= 12000 &&
+        data.summary is string && data.summary.size() <= 6000 &&
+        data.keyFacts is list && data.keyFacts.size() <= 12 &&
+        (data.keyFacts.size() == 0 || data.keyFacts[0] is string) &&
+        data.example is string && data.example.size() <= 2000 &&
+        data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 30 &&
+        data.questions[0] is map &&
+        (!('gameSettings' in data) || isValidGameSettings(data.gameSettings)) &&
+        data.active is bool &&
+        (!('deleted' in data) || data.deleted is bool) &&
+        data.joinedStudentIds is list && data.joinedStudentIds.size() <= 500 &&
+        (data.joinedStudentIds.size() == 0 || data.joinedStudentIds[0] is string) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'kelas', 'profileConfirmed',
+          'selectedCharacterId', 'unlockedCharacterIds',
+          'totalCoins', 'bestScore', 'totalScore', 'completedRuns',
+          'learnedMaterialIds', 'totalCorrect', 'totalWrong',
+          'totalPlayTimeSeconds', 'lastLevel', 'sessions',
+          'roomCodes', 'deleted', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'kelas', 'profileConfirmed',
+          'selectedCharacterId', 'unlockedCharacterIds',
+          'totalCoins', 'bestScore', 'totalScore', 'completedRuns',
+          'learnedMaterialIds', 'totalCorrect', 'totalWrong',
+          'totalPlayTimeSeconds', 'lastLevel', 'sessions',
+          'roomCodes', 'teacherIds', 'deleted', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.kelas is string && data.kelas.size() >= 1 && data.kelas.size() <= 50 &&
+        data.profileConfirmed is bool &&
+        data.selectedCharacterId is string && data.selectedCharacterId.size() >= 1 && data.selectedCharacterId.size() <= 50 &&
+        data.unlockedCharacterIds is list && data.unlockedCharacterIds.size() >= 1 && data.unlockedCharacterIds.size() <= 10 &&
+        data.unlockedCharacterIds[0] is string &&
+        data.totalCoins is int && data.totalCoins >= 0 && data.totalCoins <= 10000000 &&
+        data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000 &&
+        data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000000000 &&
+        data.completedRuns is int && data.completedRuns >= 0 && data.completedRuns <= 100000 &&
+        data.learnedMaterialIds is list && data.learnedMaterialIds.size() <= 30 &&
+        (data.learnedMaterialIds.size() == 0 || data.learnedMaterialIds[0] is int) &&
+        data.totalCorrect is int && data.totalCorrect >= 0 && data.totalCorrect <= 1000000 &&
+        data.totalWrong is int && data.totalWrong >= 0 && data.totalWrong <= 1000000 &&
+        data.totalPlayTimeSeconds is int && data.totalPlayTimeSeconds >= 0 && data.totalPlayTimeSeconds <= 100000000 &&
+        data.lastLevel is int && (data.lastLevel == 1 || data.lastLevel == 2 || data.lastLevel == 3) &&
+        data.sessions is list && data.sessions.size() <= 40 &&
+        (data.sessions.size() == 0 || data.sessions[0] is map) &&
+        data.roomCodes is list && data.roomCodes.size() <= 30 &&
+        (data.roomCodes.size() == 0 || data.roomCodes[0] is string) &&
+        (!('teacherIds' in data) || (data.teacherIds is list && data.teacherIds.size() <= 30 && (data.teacherIds.size() == 0 || data.teacherIds[0] is string))) &&
+        data.deleted is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    // Connection check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // Legacy shared config
+    match /appConfig/{configId} {
+      allow get: if configId == 'teacher' && (resource == null || resource.data.teacherPinHash is string);
+      allow list: if isAdmin();
+      allow create: if configId == 'teacher' &&
+        isValidTeacherConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if configId == 'teacher' &&
+        isValidTeacherConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().teacherPinHash == existing().teacherPinHash &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['teacherContent', 'recentGameCodes', 'updatedAt'])
+          ) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['teacherPinHash', 'updatedAt'])
+        );
+      allow delete: if isAdmin();
+    }
+
+    // Isolated per-email teacher accounts
+    match /teachers/{teacherId} {
+      allow get: if isValidTeacherId(teacherId);
+      allow list: if isAdmin();
+      allow create: if isValidTeacherId(teacherId) &&
+        isValidTeacherAccount(incoming()) &&
+        incoming().teacherId == teacherId &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidTeacherId(teacherId) &&
+        isValidTeacherAccount(incoming()) &&
+        incoming().teacherId == existing().teacherId &&
+        incoming().email == existing().email &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().passwordHash == existing().passwordHash &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['sessionTokenHashes', 'teacherContent', 'recentGameCodes', 'updatedAt'])
+          ) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['passwordHash', 'sessionTokenHashes', 'updatedAt'])
+        );
+      allow delete: if isAdmin();
+    }
+
+    // Teacher-controlled report access permissions & requests
+    match /reportPermissions/{permId} {
+      allow get: if isValidId(permId);
+      allow list: if isAdmin() || resource.data.status in ['pending', 'approved', 'revoked'];
+      allow create: if isValidId(permId) &&
+        isValidReportPermission(incoming()) &&
+        incoming().id == permId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(permId) &&
+        isValidReportPermission(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().teacherId == existing().teacherId &&
+        incoming().teacherEmail == existing().teacherEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'accessCodeHash', 'requesterName', 'note', 'updatedAt'])
+        );
+      allow delete: if isAdmin();
+    }
+
+    // Teacher-launched Quizizz-style rooms
+    match /launchedGames/{gameCode} {
+      allow get: if isValidGameCode(gameCode);
+      allow list: if isAdmin() || resource.data.active in [true, false];
+      allow create: if isValidGameCode(gameCode) &&
+        isValidLaunchedGame(incoming()) &&
+        incoming().code == gameCode &&
+        (!('deleted' in incoming()) || incoming().deleted == false) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidGameCode(gameCode) &&
+        isValidLaunchedGame(incoming()) &&
+        incoming().code == existing().code &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            (!('deleted' in existing()) || existing().deleted == false) &&
+            (!('deleted' in incoming()) || incoming().deleted == false) &&
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['joinedStudentIds', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'materialText', 'summary', 'keyFacts', 'example', 'questions', 'gameSettings', 'active', 'updatedAt'])
+            )
+          ) ||
+          (
+            incoming().deleted == true &&
+            incoming().active == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['deleted', 'active', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    // Cross-device Student records
+    match /students/{studentId} {
+      allow get: if isValidId(studentId);
+      allow list: if isAdmin() || resource.data.deleted == false;
+      allow create: if isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        incoming().id == studentId &&
+        incoming().deleted == false &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().deleted == false &&
+            incoming().deleted == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'kelas', 'profileConfirmed',
+              'selectedCharacterId', 'unlockedCharacterIds',
+              'totalCoins', 'bestScore', 'totalScore', 'completedRuns',
+              'learnedMaterialIds', 'totalCorrect', 'totalWrong',
+              'totalPlayTimeSeconds', 'lastLevel', 'sessions',
+              'roomCodes', 'teacherIds', 'updatedAt'
+            ])
+          ) ||
+          (
+            incoming().deleted == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['deleted', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin();
+    }
+  }
+}

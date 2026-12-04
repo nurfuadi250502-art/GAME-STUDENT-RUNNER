@@ -1,0 +1,6 @@
+{
+  "name": "BANK RUNNER: Petualangan Dunia Perbankan",
+  "description": "Game edukasi 3D endless runner IPS Kelas VII SMP tentang Lembaga Keuangan Bank, produk perbankan, Bank Indonesia, OJK, dan LPS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
